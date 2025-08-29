@@ -18,8 +18,6 @@ func _input(event):
         camera.rotation.x = clamp(camera.rotation.x, deg2rad(-90), deg2rad(90))
 
 func _physics_process(delta):
-    velocity = Vector3()
-
     var direction = Vector3()
     if Input.is_action_pressed("move_forward"):
         direction -= gimbal.global_transform.basis.z
@@ -30,6 +28,14 @@ func _physics_process(delta):
     if Input.is_action_pressed("move_right"):
         direction += gimbal.global_transform.basis.x
 
-    velocity = direction.normalized() * move_speed
+    var horizontal_velocity = Vector3(direction.x, 0, direction.z).normalized() * move_speed
 
-    move_and_slide(velocity, Vector3.UP)
+    var vertical_velocity = Vector3()
+    if Input.is_action_pressed("move_up"):
+        vertical_velocity += Vector3.UP * move_speed
+    if Input.is_action_pressed("move_down"):
+        vertical_velocity -= Vector3.UP * move_speed
+
+    var final_velocity = horizontal_velocity + vertical_velocity
+
+    move_and_slide(final_velocity, Vector3.UP)
